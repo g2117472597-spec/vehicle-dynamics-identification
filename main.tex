@@ -1,0 +1,828 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=2.45cm,top=2.25cm,bottom=2.35cm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,bm,booktabs,array,tabularx,graphicx,caption,float,listings,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{hypertexnames=false,pdftitle={车辆动力学模型辨识}}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt}
+\ctexset{
+  section={
+    format=\heiti\Large, number=\chinese{section}, name={,、},
+    aftername={}, beforeskip=1.5ex, afterskip=.8ex
+  },
+  subsection={
+    format=\heiti\normalsize\bfseries,
+    number=\arabic{section}.\arabic{subsection},
+    aftername=\enspace, beforeskip=1.28ex, afterskip=.68ex
+  },
+  subsubsection={
+    format=\heiti\normalsize,
+    number=\arabic{section}.\arabic{subsection}.\arabic{subsubsection},
+    aftername=\enspace, beforeskip=.95ex, afterskip=.50ex
+  },
+  appendix={name={附录\space,}, number=\Alph{section}}
+}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+% Align number, title and page columns at each level.
+\makeatletter
+\renewcommand*{\l@section}[2]{%
+  \addvspace{.35em}{\bfseries\@dottedtocline{1}{0em}{3.5em}{#1}{#2}}}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{1.3em}{3.2em}}
+\renewcommand*{\l@subsubsection}{\@dottedtocline{3}{2.6em}{3.6em}}
+\makeatother
+\linespread{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{.20em}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\graphicspath{{期刊稿/images/}}
+\setlength{\emergencystretch}{1em}
+\newcommand{\vr}{\bm{\varphi}}
+\newcommand{\tht}{\bm{\theta}}
+\newcommand{\tr}{^{\mathsf T}}
+% 在以下四行填写封面信息。
+\newcommand{\studentmajor}{}
+\newcommand{\studentnumber}{}
+\newcommand{\studentname}{}
+\newcommand{\submissiondate}{2026.12.31}
+\newcommand{\maintitle}{车辆动力学模型辨识}
+\newcommand{\reportsubtitle}{间歇转向激励下的前后轴侧偏刚度递推辨识}
+\newcommand{\coverfield}[2]{#1 & \underline{\makebox[7cm][c]{\strut #2}}\\[.65em]}
+\definecolor{navy}{HTML}{163955}
+\definecolor{teal}{HTML}{006E63}
+\definecolor{amber}{HTML}{964717}
+\definecolor{slate}{HTML}{425B70}
+
+\renewcommand{\refname}{参考文献}
+\lstset{
+  language=Matlab,
+  basicstyle=\ttfamily\fontsize{9}{10.4}\selectfont,
+  numbers=left,
+  numberstyle=\scriptsize\color{black!60},
+  numbersep=7pt,
+  xleftmargin=1.65em,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  commentstyle=\color{black!60},
+  aboveskip=.6em,
+  belowskip=0pt
+}
+
+\begin{document}
+\pagestyle{empty}
+\begin{titlepage}
+  \centering
+  \vspace*{3.4cm}
+  {\heiti\zihao{1} 东北大学\quad 秦皇岛分校\par}
+  \vspace{.5cm}
+  {\heiti\zihao{2} 控制工程学院\quad 本科生课程\par}
+  \vspace{.35cm}
+  {\heiti\zihao{2} 学科前沿知识讲座（一）调研报告\par}
+
+  \vspace{3.10cm}
+  {\heiti\zihao{1} \maintitle\par}
+  \vspace{.38cm}
+  {\zihao{3} \reportsubtitle\par}
+
+  \vfill
+  {\zihao{4}
+    \begin{tabular}{@{}l@{\hspace{1.15em}}c@{}}
+      \coverfield{专业名称}{\studentmajor}
+      \coverfield{学生学号}{\studentnumber}
+      \coverfield{学生姓名}{\studentname}
+      \coverfield{填写日期}{\submissiondate}
+    \end{tabular}\par}
+  \vspace*{1.30cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\begin{center}
+  {\heiti\zihao{2} \maintitle\par}
+  \vspace{.2em}
+  {\normalsize \reportsubtitle\par}
+  \vspace{.45em}
+{\normalsize Recursive Identification of Front and Rear Axle Cornering Stiffness\\
+  Under Intermittent Steering Excitation\par}
+\end{center}
+
+\begingroup
+\small
+\ctexset{section/format=\centering\heiti\large}
+\section*{摘要}
+在恒定转角下，车辆可产生显著的横向加速度，但仅凭稳态侧向合力难以分别确定前、后轴侧偏刚度。为分析测量误差对双轴刚度辨识的影响，本文基于二自由度单轨模型，以侧偏角滑窗信息矩阵的最小特征值控制递推最小二乘法（RLS）的更新。信息不足时冻结参数与逆信息矩阵，恢复更新后短时加快遗忘。每个工况进行 128 次配对仿真，以两轴相对误差同时保持在 5\% 以内至少 2\,s 为持续达标判据。在间歇转向、回归量含噪的线性工况下，与固定遗忘因子 RLS 相比，门控双速率方法将持续达标次数由 2 次提高至 80 次，达标率提高 60.94 个百分点（95\% 置信区间为 52.34 至 69.53 个百分点）。但在仿真时间 32--45\,s 内，参数均方根误差由 4.50 增至 \(5.91\,\mathrm{kN/rad}\)。独立批次中，两种方法分别达标 12 次和 78 次，在新转向输入下的开环横向加速度均方根误差中位数分别为 0.0756 和 \(0.0542\,\mathrm{m/s^2}\)。当回归量噪声标准差增至基准的 1.5 倍时，门控双速率方法仅达标 1 次。结果表明，冻结更新可抑制低激励阶段的估计漂移，其对跟踪性能的影响取决于测量精度与评价时段。
+
+\noindent\textbf{关键词}\quad 车辆横向动力学，侧偏刚度，递推最小二乘，间歇激励，回归量测量误差
+
+\section*{\bfseries Abstract}
+A vehicle can sustain substantial lateral acceleration at a constant steering angle, yet the steady-state lateral force alone cannot distinguish front from rear axle cornering stiffness. We used a two-degree-of-freedom bicycle model to study how measurement errors affect recursive least squares (RLS) estimates of both stiffnesses. The smallest eigenvalue of the windowed second-moment matrix of slip angles determines whether the estimator updates. Under weak excitation, the estimator holds both the parameters and the inverse information matrix fixed. It briefly accelerates forgetting when updates resume. Each scenario comprised 128 paired simulations. Tracking required both relative errors to remain within 5\% for at least 2\,s. With intermittent steering, linear tires and noisy regressors, gated two-rate RLS met this criterion in 80 trials, compared with 2 for fixed-forgetting RLS. The gain was 60.94 percentage points (95\% confidence interval, 52.34 to 69.53). However, parameter root-mean-square error (RMSE) increased from 4.50 to \(5.91\,\mathrm{kN/rad}\) over the interval from 32 to 45\,s. In an independent batch, fixed-forgetting and gated two-rate RLS met the criterion in 12 and 78 trials, respectively. Their median open-loop lateral acceleration RMSEs on a new steering input were 0.0756 and \(0.0542\,\mathrm{m/s^2}\). At 1.5 times the baseline regressor noise standard deviation, gated two-rate RLS succeeded only once. Suspending updates suppressed drift during weak excitation, but the tracking benefit depended on measurement precision and the evaluation interval.
+
+\noindent\textbf{Keywords}\quad vehicle lateral dynamics, cornering stiffness, recursive least squares, intermittent excitation, regressor measurement errors
+\par
+\endgroup
+
+\clearpage
+\begingroup
+\small
+\linespread{1.04}\selectfont
+\setlength{\parskip}{0pt}
+\ctexset{section/format=\centering\heiti\Large}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{plain}
+\section{引言}
+
+车辆以恒定车速沿圆弧行驶时，横向加速度可以保持在较高水平。此时，惯性传感器能够测得维持车辆转弯所需的侧向合力，但合力中有多少来自前轴、多少来自后轴，仅由这一测量值难以确定。对于依赖前、后轴侧偏刚度预测横摆响应的车辆模型，两组刚度即使能解释同一段稳态加速度，也可能对下一次转向给出不同的预测\cite{yu,rajamani,pacejka,beal}。
+
+在线辨识的困难在转向激励间歇出现时尤为突出。转角随时间变化时，前、后轴侧偏角的比例也随之变化，多个时刻的横向力平衡方程可为两轴刚度提供独立约束。转角保持且响应趋于稳态后，这些方程趋于共线\cite{sierra,wesemeier,stephant,devos}。实际辨识还需根据横向速度和横摆角速度重构侧偏角。两轴共享运动状态，因而状态估计误差可同时进入两列回归量\cite{bevly,lee,baffet}。由此产生的一个风险是，含噪数据在数值上呈现满秩，算法却无法据此可靠地分离两轴刚度。
+
+带遗忘因子的递推最小二乘法（recursive least squares，RLS）通过降低旧观测的权重跟踪时变参数\cite{ljung,landau,ljung1990}。在新观测只能约束一个参数方向时，统一遗忘会削弱另一方向上已有的约束\cite{goel,bruce}。若此时暂停更新，估计器可以保留转向活跃阶段获得的信息，却也可能错过保持期间发生的刚度变化。测量误差进一步影响这一取舍，因为它既改变更新所依据的残差，也改变判断激励是否充分的统计量\cite{soder}。
+
+本文研究刚度在恒定转角期间突变时，暂停更新对转向恢复后跟踪性能的影响。首先，从单输出回归推导弱激励方向上的噪声贡献。随后，通过逐项改变门控、常态遗忘因子和恢复阶段的遗忘时长，区分抑制漂移与加快跟踪的作用。最后，在独立噪声样本和另一组转向输入上检验两轴参数误差与车辆响应误差能否给出一致的评价。
+
+\section{文献综述}
+
+\subsection{侧偏刚度的物理含义与估计方法}
+
+侧偏刚度的定义直接影响辨识结果的评价。在线性工作区内，侧向力与侧偏角近似成正比，零侧偏角处的切线斜率可以表征轮胎的侧向力响应\cite{yu,pacejka,rajamani}。当轮胎逐渐趋于饱和时，斜率随侧偏角变化。此时，在一段数据上拟合得到的常数刚度取决于该段侧偏角的分布。若参数用于车辆稳定性控制，还需考察模型在目标工况下对车辆响应的预测能力\cite{beal}。基于这一区别，本文在饱和工况下以零侧偏角处的斜率为参数参照，并在独立转向试验中另行评价输出误差。
+
+现有辨识方法对车辆状态的利用方式各异。Sierra 等从车辆横向动力学建立刚度估计关系，Devos 等进一步研究了使用常规车载传感器数据的最小二乘辨识\cite{sierra,devos}。直接回归将运动状态代入力平衡方程，便于考察测量误差如何传递到参数估计。Wesemeier 和 Isermann 采用并行辨识与仿真，根据模型输出与实测响应的偏差调整参数\cite{wesemeier}。这类方法可以联合利用多个输出，但也需处理初始状态和各输出权重的影响。Stephant 和 Charara 从可观测性角度分析了轮胎侧偏刚度辨识\cite{stephant}。这些研究共同指向一个前提，即所选观测与转向输入必须能够区分不同参数对车辆响应的贡献。
+
+状态估计的精度决定了直接回归中侧偏角的可信度。Bevly 等将惯性测量与 GPS 速度相结合，Lee 等采用 GPS 与双卡尔曼滤波估计侧偏刚度\cite{bevly,lee}。Baffet 等、Wenzel 等分别研究了轮胎力与侧偏刚度估计、车辆状态与参数联合估计\cite{baffet,wenzel}。Doumiati 等和 Bechtoff 等则面向车载实时估计与集成动力学控制开展研究\cite{doumiati,bechtoff}。国内研究还考察了测量时延、整车质量失配和接近操纵极限时的刚度补偿问题\cite{liu,wu,lu}。若横向速度观测器与辨识器共用惯性测量，误差可能在时间上相关，也可能跨通道相关。本文分别考察白噪声和单通道时间相关噪声，保留通道间独立假设，以明确误差模型的适用范围。
+
+\begin{table}[!htbp]
+\centering
+\caption{侧偏刚度辨识研究的比较维度}
+\label{tab:lit-map}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}XX@{}}
+\toprule
+方法路线 & 使用信息与适用对象 & 对本研究的启示 \\
+\midrule
+动力学直接拟合 & 由状态、转角与整车侧向响应构造参数回归\cite{sierra,devos} & 先检验回归量的精度与可辨识性，再解释估计结果 \\
+并行仿真辨识 & 通过输出预测误差选择能解释车辆响应的参数\cite{wesemeier} & 将参数误差与独立转向下的预测误差分别报告 \\
+组合导航或联合估计 & 从导航、惯性测量与车辆模型同时重构状态和参数\cite{bevly,lee,wenzel} & 记录状态估计来源及噪声相关性，避免将估计量当作精确值 \\
+变方向或变速率遗忘 & 依据信息方向或变化程度选择历史数据权重\cite{goel,bruce} & 分别检验门控、常态遗忘和快速遗忘的作用 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{弱激励下的遗忘策略与对照设计}
+
+表~\ref{tab:lit-map} 从信息来源和更新方式归纳了与本文相关的研究。普通 RLS 对历史观测等权处理，有利于在参数恒定时抑制随机波动。固定遗忘因子 RLS 使历史权重按指数规律衰减，从而提高对参数变化的响应速度\cite{ljung,ljung1990,landau}。当激励只覆盖部分参数方向时，变方向遗忘可按方向调整信息衰减程度\cite{goel}，变速率遗忘则允许遗忘因子随时间变化\cite{bruce}。两者分别涉及哪些历史信息应当保留，以及历史信息应以多快的速度衰减。
+
+对于前、后轴刚度同时辨识，若只在两个参数方向均有足够信息时更新，可以用一个标量门限实现对整组参数的保护。其代价是同时舍弃了仍能约束侧向合力的观测。为量化这一代价，本文在固定遗忘因子下先比较连续更新与门控更新，再在相同门控条件下比较不同遗忘速率。各方法共用同一条噪声序列，以整次试验为配对单位，保留递推过程中相邻估计值之间的依赖关系。
+
+\section{方法}
+本文将转向激励对辨识的影响分为两个环节。首先，根据前、后轴侧偏角构造回归，确定横向加速度能够约束的参数方向。随后，以最弱方向上的观测信息决定是否递推，并在恢复更新时调整历史数据权重。仿真分别考察保持阶段的漂移、恢复阶段的跟踪和新转向输入下的预测。
+\subsection{车辆模型与可辨识性}
+
+\subsubsection{横向动力学与观测回归}
+
+采用二自由度单轨模型描述车辆的横向运动与横摆运动\cite{rajamani,pacejka}。设车辆质量为 \(m\)，绕质心垂直轴的转动惯量为 \(I_z\)，纵向速度 \(u>0\) 恒定。记质心横向速度、横摆角速度和前轮转角分别为 \(v_y\)、\(r\) 和 \(\delta\)，质心至前、后轴的距离为 \(l_f\) 和 \(l_r\)。在小角度假设下，前、后轴侧偏角为
+\begin{equation}
+  \alpha_f=\delta-\frac{v_y+l_f r}{u},\qquad
+  \alpha_r=-\frac{v_y-l_r r}{u}.
+  \label{eq:slip}
+\end{equation}
+在线性轮胎模型中，轴侧向力分别为 \(F_{yf}=C_f\alpha_f\) 与 \(F_{yr}=C_r\alpha_r\)，其中刚度 \(C_f,C_r\) 以 \(\mathrm{N/rad}\) 表示。平面动力学为
+\begin{align}
+  m(\dot v_y+ur) &= F_{yf}+F_{yr},&
+  I_z\dot r &= l_fF_{yf}-l_rF_{yr}.
+  \label{eq:dynamics}
+\end{align}
+令 \(\tht=[C_f/1000,C_r/1000]\tr\)、\(\vr=[\alpha_f,\alpha_r]\tr\)，两轴刚度以 \(\mathrm{kN/rad}\) 表示。横向加速度测量 \(a_y^{\mathrm m}\) 给出回归输出 \(y=ma_y^{\mathrm m}/1000\)。采用质心横向力平衡构造回归，可避免对实测横摆角速度做数值微分。对第 \(k\) 个样本，
+\begin{equation}
+  y_k=\vr_k\tr\tht_k+e_k,\qquad
+  \tilde{\vr}_k=\vr_k+\bm\eta_k,\qquad
+  \bm\eta_k=\bm S\bm n_k ,
+  \label{eq:eiv}
+\end{equation}
+其中 \(e_k\) 为等效输出噪声，\(\bm n=[n_\delta,n_v,n_r]\tr\) 分别为转角、横向速度与横摆角速度的测量误差，
+\[
+  \bm S =
+  \begin{bmatrix}
+    1 & -1/u & -l_f/u\\
+    0 & -1/u & l_r/u
+  \end{bmatrix}.
+\]
+式中，\(\bm S\) 描述测量误差向侧偏角的传播。若原始通道误差相互独立，则两轴侧偏角误差的协方差为
+\[
+ \operatorname{Cov}(\eta_f,\eta_r)
+ =(\sigma_v^2-l_fl_r\sigma_r^2)/u^2 ,
+\]
+其中 \(\sigma_v\) 和 \(\sigma_r\) 分别为横向速度和横摆角速度的测量误差标准差。横向速度误差使两轴侧偏角同向偏移，横摆角速度误差的作用方向相反。因此，原始传感器相互独立仍可能产生相关的回归量误差。
+
+\subsubsection{低激励区间内的信息退化}
+
+记窗口长度为 \(W\)，估计器以测量值构造
+\begin{equation}
+  \tilde{\bm G}_k =\frac1W\sum_{i=k-W+1}^{k}
+     \tilde{\vr}_i\tilde{\vr}_i\tr,\qquad
+  \gamma_k=\lambda_{\min}(\tilde{\bm G}_k).
+  \label{eq:gate}
+\end{equation}
+在一个刚度恒定、响应已进入稳态的固定转角区间内，\(\vr_i\approx\bar{\vr}\)。无噪声时，窗口矩阵为 \(\bar{\vr}\bar{\vr}\tr\)，其秩不超过 1。任取满足 \(\bar{\vr}\tr\bm h=0\) 的非零方向 \(\bm h\)，沿 \(\bm h\) 改变两轴刚度不会改变回归输出。参数估计在该方向上缺少独立约束。
+
+记 \(\bm G_k\) 为用真实侧偏角构造的窗口二阶矩阵。设测量误差与真实回归量相互独立，各通道噪声均值为零，输出噪声与回归量误差独立。令
+\(\bm R_\eta=\bm S\operatorname{Cov}(\bm n_i)\bm S\tr\)，则
+\begin{equation}
+  \mathbb E[\tilde{\bm G}_k\mid \{\vr_i\}]=\bm G_k+\bm R_\eta .
+  \label{eq:noise-floor}
+\end{equation}
+进一步假设真实刚度恒定，样本二阶矩收敛至总体矩 \(\bm G=\mathbb E[\vr\vr\tr]\)，且 \(\bm G+\bm R_\eta\) 可逆。由普通最小二乘法的正规方程可得总体解
+\begin{equation}
+  (\bm G+\bm R_\eta)^{-1}\bm G\tht
+  =\tht-(\bm G+\bm R_\eta)^{-1}\bm R_\eta\tht .
+  \label{eq:bias}
+\end{equation}
+由于 \(\mathbb E[\tilde{\vr}y]=\bm G\tht\)，回归量误差仅改变正规方程左端的二阶矩。由此产生的偏差随参数方向而异。式~\eqref{eq:bias} 描述恒参数条件下的总体最小二乘解，可用于解释漂移方向。带遗忘与门控的有限样本递推还受初值和历史权重影响，其误差需另行评价。
+
+\subsubsection{车辆状态方程与回归量的单位}
+
+将式 \eqref{eq:slip} 代入横向力和横摆力矩平衡，令 \(x=[v_y,r]\tr\)，线性状态方程为 \(\dot x=A x+B\delta\)，其中
+\begin{align}
+ A&=\begin{bmatrix}
+ -\dfrac{C_f+C_r}{mu}&
+ -u+\dfrac{l_rC_r-l_fC_f}{mu}\\[3pt]
+ \dfrac{l_rC_r-l_fC_f}{I_zu}&
+ -\dfrac{l_f^2C_f+l_r^2C_r}{I_zu}
+ \end{bmatrix},
+ &B&=\begin{bmatrix}C_f/m\\l_f C_f/I_z\end{bmatrix}.
+ \label{eq:state-space}
+\end{align}
+状态积分使用牛顿和弧度单位。辨识器将 \(ma_y\) 除以 1000，使回归输出和待估参数分别使用 \(\mathrm{kN}\) 与 \(\mathrm{kN/rad}\)。坡度、轮胎纵向力和空气侧向力没有纳入该平面方程。在实车应用中，若横向加速度的采样位置偏离质心，还需要考虑传感器安装坐标和角运动引起的附加加速度。
+
+上述秩退化结论限于以横向加速度为唯一输出的回归。若可获得可靠的横摆角加速度测量，式~\eqref{eq:dynamics} 的力矩平衡方程可提供第二个独立观测。将两行系数写为 \([\alpha_f,\alpha_r]\) 和 \([l_f\alpha_f,-l_r\alpha_r]\)，可得行列式 \(-(l_f+l_r)\alpha_f\alpha_r\)。只要两轴侧偏角均非零，该矩阵即满秩。即使稳态横摆角加速度为零，力矩平衡仍约束两轴侧向力的比例。考虑到对横摆角速度求导会放大高频噪声，本文采用单输出回归，并将可靠的横摆力矩观测视为可扩展的测量条件。
+
+\subsubsection{噪声在可辨识方向上的投影}
+
+当稳态侧偏角向量 \(\bar{\vr}\ne\bm 0\) 时，定义单位向量 \(q_\parallel=\bar{\vr}/\|\bar{\vr}\|_2\)，取与其正交的单位向量 \(q_\perp\)。将式~\eqref{eq:noise-floor} 投影至这组正交基，得到
+\[
+Q\tr\mathbb E[\tilde{\bm G}_k]Q =
+ \begin{bmatrix}\|\bar{\vr}\|^2&0\\0&0\end{bmatrix}
++Q\tr\bm R_\eta Q,\qquad Q=[q_\parallel,q_\perp].
+\]
+在 \(q_\parallel\) 方向上，真实侧偏角对二阶矩的贡献为 \(\|\bar{\vr}\|^2\)。在 \(q_\perp\) 方向上，全部贡献来自噪声投影 \(q_\perp\tr\bm R_\eta q_\perp\)。若三个传感器的误差标准差同时放大至原来的 \(s\) 倍，该投影将增至原来的 \(s^2\) 倍。即使转向输入不变，较大的噪声也可能使最小特征值越过固定门限。后文通过独立改变 \(s\) 检验这一推论。
+
+将式~\eqref{eq:eiv} 改写为实测回归量下的模型 \(y=\tilde{\vr}\tr\tht+\epsilon\)，其中 \(\epsilon=e-\bm\eta\tr\tht\)。在上述独立性假设下，仍有
+\[
+\mathbb E[\tilde{\vr}\epsilon]=-\bm R_\eta\tht .
+\]
+因此，即使横向加速度的测量误差可以忽略，含噪侧偏角与回归残差之间仍存在相关性\cite{soder}。另一方面，前、后轴刚度的估计误差也可能在侧向合力中相互抵消。本文分别评价两轴参数的持续跟踪与独立转向下的输出预测，以区分这两类误差。
+
+\subsection{基于滑窗信息量的门控辨识}
+
+\subsubsection{基准递推与门控更新}
+
+普通 RLS 取 \(\lambda=1\)，固定遗忘因子 RLS（FF-RLS）取 \(\lambda=0.985\)，二者在每个采样点均更新参数\cite{ljung,landau}。在此基础上引入滑窗门控，得到门控固定遗忘因子方法（G-FF）。进一步允许门控重新开启后短时改变遗忘速率，得到门控双速率方法（G-DF）。图~\ref{fig:course-flow} 给出了 G-DF 在单个采样周期内的计算流程。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small,text=navy,align=center},
+  box/.style={rounded corners=2.4pt,minimum height=1.18cm,inner sep=3pt,
+      draw=slate!60,line width=.65pt,fill=slate!5},
+  method/.style={box,draw=teal!78,fill=teal!5,minimum width=6.1cm},
+  link/.style={-{Stealth[length=2.25mm,width=1.65mm]},line width=.85pt,draw=slate},
+  action/.style={link,draw=teal},hold/.style={link,draw=amber}]
+\node[box,minimum width=4.1cm] (obs) at (0,0)
+  {{\heiti 同步采样}\\[-1pt] \(\delta^{\rm m},\,v_y^{\rm m},\,r^{\rm m},\,a_y^{\rm m}\)};
+\node[box,minimum width=4.25cm] (reg) at (5.05,0)
+  {{\heiti 构造回归量与输出}\\[-1pt] \(\tilde{\vr}_k,\quad y_k=ma_y^{\rm m}/1000\)};
+\node[box,minimum width=4.2cm] (win) at (10.15,0)
+  {{\heiti 刷新侧偏角窗口}\\[-1pt] 满 \(W\) 点后计算 \(\gamma_k\)};
+\draw[link] (obs) -- (reg);
+\draw[link] (reg) -- (win);
+\node[diamond,aspect=3.4,inner sep=1.2pt,minimum width=6.35cm,minimum height=1.68cm,
+  draw=navy,fill=navy!6,line width=.85pt] (gate) at (5.05,-2.35)
+  {{\heiti 允许更新？}\\[-2pt] \(k<W\) 或 \(\gamma_k\geq\gamma_0\)};
+\draw[link,rounded corners=4pt] (win.south) -- ++(0,-.34) -| (gate.north);
+\node[method] (rate) at (1.02,-4.28)
+  {{\heiti 选择遗忘因子 \(\lambda_k\)}\\[-1pt]
+  重开后 100 点内 \(0.970\)，其余 \(0.995\)};
+\node[method] (rls) at (1.02,-6.04)
+  {{\heiti 递推更新}\\[-1pt]
+  计算 \(\bm K_k\)，更新 \(\hat{\tht}_k\) 与 \(\bm P_k\)};
+\node[box,minimum width=6.1cm,minimum height=2.94cm,draw=amber!74,fill=amber!5] (keep) at (9.08,-5.16)
+  {{\heiti 冻结参数与逆信息矩阵}\\[4pt]
+  \(\hat{\tht}_k=\hat{\tht}_{k-1},\quad\bm P_k=\bm P_{k-1}\)\\[3pt]
+  保留本次观测，供后续窗口判定};
+\draw[action,rounded corners=4pt] (gate.west) -| (rate.north);
+\node[text=teal,fill=white,inner sep=2pt] at (1.02,-3.01) {\heiti 是};
+\draw[action] (rate) -- (rls);
+\draw[hold,rounded corners=4pt] (gate.east) -| (keep.north);
+\node[text=amber,fill=white,inner sep=2pt] at (9.08,-3.01) {\heiti 否};
+\node[box,minimum width=7.5cm,minimum height=.86cm,fill=navy,draw=navy,text=white] (out) at (5.05,-7.77)
+  {\heiti 输出前、后轴刚度估计，进入下一采样周期};
+\draw[action,rounded corners=4pt] (rls.south) |- (out.west);
+\draw[hold,rounded corners=4pt] (keep.south) |- (out.east);
+\end{tikzpicture}
+\caption{门控双速率递推最小二乘法（G-DF）的单步计算流程}
+
+\label{fig:course-flow}
+\end{figure}
+
+各方法均取 \(\hat{\tht}_0=[60,60]\tr\) 和逆信息矩阵 \(\bm P_0=10^4\bm I_2\)。为区别于车辆状态 \(x\)，记实测回归向量为 \(\bm z_k=\tilde{\vr}_k\)。在允许更新的采样点，增益、参数估计和逆信息矩阵依次按下式计算
+\begin{align}
+ \bm K_k &= \frac{\bm P_{k-1}\bm z_k}{\lambda_k+
+             \bm z_k\tr\bm P_{k-1}\bm z_k},\\
+ \hat{\tht}_k &= \hat{\tht}_{k-1}
+       +\bm K_k(y_k-\bm z_k\tr\hat{\tht}_{k-1}),\\
+ \bm P_k &= \lambda_k^{-1}
+       (\bm P_{k-1}-\bm K_k\bm z_k\tr\bm P_{k-1}).
+ \label{eq:rls}
+\end{align}
+在窗口尚未填满时，G-FF 和 G-DF 均以各自的常态遗忘因子递推。此后，若 \(\gamma_k<\gamma_0\)，则令 \(\hat{\tht}_k=\hat{\tht}_{k-1}\)、\(\bm P_k=\bm P_{k-1}\)。冻结期间保留最新观测以更新窗口，门控因而能够在激励恢复时重新开启。
+
+令 \(\bm R_k=\bm P_k^{-1}\)，允许更新时有
+\(\bm R_k=\lambda_k\bm R_{k-1}+\bm z_k\bm z_k\tr\)。
+若连续 \(L\) 个采样点的回归向量均与方向 \(\bm h\) 正交，则固定遗忘因子递推满足
+\[
+ \bm h\tr\bm R_{k+L}\bm h=\lambda^L\bm h\tr\bm R_k\bm h .
+\]
+以 50\,Hz 采样、\(\lambda=0.985\) 为例，经过 6\,s 后，该方向上原有信息的权重仅余 \(0.985^{300}\approx1.07\%\)。冻结 \(\bm P_k\) 可避免这一衰减，并阻止噪声沿弱激励方向反复修正估计。与此同时，冻结也会推迟对真实刚度变化的响应。
+
+\subsubsection{恢复更新时的遗忘因子切换}
+
+设最近一次由冻结转为更新的采样序号为 \(k_r\)。G-DF 在 \(0\le k-k_r<100\) 且门控开启时取 \(\lambda_{\mathrm f}=0.970\)，其余允许更新的时刻取 \(\lambda_{\mathrm s}=0.995\)。每次重开均重置 \(k_r\)。连续更新时，历史观测的权重半衰期为 \(T_{1/2}=\Delta t\ln(1/2)/\ln\lambda\)。采样间隔为 0.02\,s 时，快速遗忘、基准遗忘和常态遗忘的半衰期依次为 0.46、0.92 和 2.77\,s。该量衡量历史权重的衰减速度，参数跟踪时间还取决于激励与噪声。
+
+仿真取 \(W=100\) 与 \(\gamma_0=10^{-6}\,\mathrm{rad^2}\)。将传感器噪声水平代入式 \eqref{eq:noise-floor} 后，\(\bm R_\eta\) 的两个特征值分别为 \(3.72\times10^{-7}\) 和 \(5.89\times10^{-6}\,\mathrm{rad^2}\)。最小特征值无法单独给出所有稳态回归方向的噪声门限。本文使用固定门限进行受控对照，并报告门限改变后的结果。实际应用时可用带标签的恒定转角数据估计低激励窗口的 \(\gamma_k\) 分布，再用独立动态路段检验门限的漏检率。
+
+\subsubsection{滑窗计算与数值实现}
+
+附录程序对 \(\tilde\alpha_f^2\)、\(\tilde\alpha_f\tilde\alpha_r\) 和 \(\tilde\alpha_r^2\) 分别计算累积和。取相隔 \(W\) 个样本的累积和之差，再除以 \(W\)，即可得到 \(\tilde{\bm G}_k\) 的三个独立元素 \(g_{11},g_{12},g_{22}\)。其最小特征值为
+\[
+ \lambda_{\min}=\tfrac12\left(g_{11}+g_{22}
+   -\sqrt{(g_{11}-g_{22})^2+4g_{12}^2}\right).
+\]
+窗口矩阵接近秩一时，上式中两个相近的数相减可能导致有效数字损失。附录程序采用 MATLAB 的 \texttt{eig} 函数计算对称矩阵的特征值，并于每次递推后以 \((\bm P_k+\bm P_k\tr)/2\) 消除舍入误差引起的不对称。对称化仅用于控制数值误差，不保证正定性，也无法消除回归量测量误差引起的统计偏差。
+
+图~\ref{fig:course-flow} 中，判定门控状态与选择遗忘因子依次进行。即使上次重开后的快速遗忘时段尚未结束，只要信息量低于门限，当前采样点仍执行冻结。窗口未满时默认开启，首次采样不会触发快速遗忘。
+
+当转角长期保持不变时，跟踪延迟可分解为等待激励恢复的时间和恢复更新后达到误差要求的时间。前者取决于转向输入和门限，后者还取决于恢复阶段的观测权重。为区分这两部分，仿真分别改变刚度突变时刻与快速遗忘持续时间。
+
+\subsection{仿真设计}
+
+\subsubsection{车辆参数与转向工况}
+
+车辆参数为 \(m=1500\,\mathrm{kg}\)、\(I_z=2500\,\mathrm{kg\cdot m^2}\)、\(l_f=1.2\,\mathrm m\)、\(l_r=1.6\,\mathrm m\)、\(u=15\,\mathrm{m/s}\)。状态从零开始，转角与刚度在每个 0.02\,s 采样间隔内按零阶保持处理，使用四阶 Runge--Kutta 法积分 60\,s。前、后轴设定刚度于 25\,s 从 \((80,90)\) 同时降至 \((56,67.5)\,\mathrm{kN/rad}\)。连续转角输入为
+\[
+ \delta_{\rm d}(t)=0.03\sin(2\pi\cdot0.25t)
+                  +0.015\sin(2\pi\cdot0.8t).
+\]
+间歇转向工况在 \(17\leq t<31\,\mathrm s\) 将转角保持在 \(0.025\,\mathrm{rad}\)，其余时间使用 \(\delta_{\rm d}(t)\)。参数突变发生于激励受限区间。仿真输入中的 \(v_y\) 来自积分状态叠加指定测量误差，代表能够获得横向速度估计的试验条件。
+
+\begin{table}[!htbp]
+ \centering
+ \caption{四种仿真工况及测量条件}
+ \label{tab:cases}
+ \small
+ \begin{tabular}{@{}clccc@{}}
+ \toprule
+ 编号 & 转向 & \(a_y\) 噪声标准差 \((\mathrm{m/s^2})\) & 回归量误差 & 仿真轮胎\\
+ \midrule
+ A & 持续转向 & 0.05 & 无 & 线性\\
+ B & 含恒定转角段 & 0.05 & 无 & 线性\\
+ C & 含恒定转角段 & 0.10 & 有 & 线性\\
+ D & 含恒定转角段 & 0.10 & 有 & 饱和\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+四种工况见表~\ref{tab:cases}。工况 C 和 D 的原始转角、横向速度及横摆角速度误差标准差依次为 \(8\times10^{-4}\,\mathrm{rad}\)、\(0.025\,\mathrm{m/s}\)、\(0.002\,\mathrm{rad/s}\)。各通道误差按独立零均值高斯白噪声生成。B 与 C 同时改变输出噪声水平和回归量误差，比较结果对应测量条件的联合变化。工况 D 使用
+\begin{equation}
+  F_{ya}=D_a\tanh(C_a\alpha_a/D_a),
+   \qquad a\in\{f,r\},
+ \label{eq:tanh}
+\end{equation}
+其中 \(D_f=4000\,\mathrm N\)、\(D_r=4600\,\mathrm N\)。该模型在零侧偏角处的切线斜率等于设定刚度，割线斜率随侧偏角绝对值增大而降低。所有辨识器均采用线性回归式~\eqref{eq:eiv}，因此比较 C 与 D 可考察轮胎力饱和造成的模型失配。
+
+\subsubsection{对照方法与统计指标}
+
+四种方法共用车辆参数、转向输入和估计初值。每种工况采用 128 组相互独立的噪声样本，同一组样本在方法间配对。FF-RLS 与 G-FF 仅在是否启用门控上存在差异。G-DF 相对 G-FF 同时改变了常态遗忘因子和重开后的更新速率，因此另设仅使用常态因子的门控对照，以分离快速遗忘的作用。
+
+每次试验在 \(12\leq t<17\,\mathrm s\) 内分别计算前、后轴估计值的样本标准差，再取两者的算术平均，表征突变前的估计波动。转角保持阶段的净漂移定义为 \(22\leq t<25\,\mathrm s\) 内末次与首次估计向量之差的欧氏范数。对转向恢复后的样本集 \(\mathcal I=\{k:32\leq t_k<45\,\mathrm s\}\)，定义参数均方根误差（RMSE）为
+\begin{equation}
+ E_\theta=\left(\frac{1}{2|\mathcal I|}\sum_{k\in\mathcal I}
+ \|\hat{\tht}_k-\tht_k\|_2^2\right)^{1/2}.
+ \label{eq:post}
+\end{equation}
+该窗口始于转向恢复后 1\,s，包含 650 个采样点。表中参数 RMSE 为各次试验 \(E_\theta\) 的算术平均值。
+
+为刻画连续跟踪能力，记第 \(k\) 个采样点上两轴相对误差的最大值为
+\[
+ d_k=\max_{a\in\{f,r\}}\frac{|\hat\theta_{a,k}-\theta_{a,k}|}{|\theta_{a,k}|}.
+\]
+从刚度突变时刻 \(t_c\) 开始，若存在 \(t_k\ge t_c\) 且 \(t_{k+100}\le52\,\mathrm s\)，使连续 101 个样本均满足 \(d_i\le0.05\)，则该次试验持续达标。该样本段首末相距 2\,s。跟踪时间取首个合格样本段的起点与 \(t_c\) 之差。未达标试验计入达标率的分母，跟踪时间中位数仅在达标子集中计算。
+
+方法差值统一按 G-DF 减去相应对照计算。每次自助重采样从 128 个试验编号中有放回地抽取 128 个编号，同步提取两种方法的结果并计算平均差。重复 10\,000 次后，以第 2.5 和第 97.5 百分位数构造 95\% 置信区间。该过程保留同一次试验内的时间相关性和方法间的配对关系。
+
+\subsection{基准工况下的辨识结果}
+
+\subsubsection{回归误差与转向保持阶段的漂移}
+
+工况 C 中，窗口最小特征值 \(\gamma_k\) 的中位数从持续转向阶段的 \(1.59\times10^{-5}\,\mathrm{rad^2}\) 降至转角保持阶段的 \(4.73\times10^{-7}\,\mathrm{rad^2}\)，低于设定门限。图~\ref{fig:trajectory} 显示，转角保持后，FF-RLS 的前、后轴估计出现方向相反的偏移。在 \(22\leq t<25\,\mathrm s\) 内，其净漂移均值为 \(81.31\,\mathrm{kN/rad}\)，中位数为 \(78.95\,\mathrm{kN/rad}\)，第 10 至第 90 百分位数范围为 \(26.50\) 至 \(135.48\,\mathrm{kN/rad}\)。同期，G-FF 和 G-DF 在全部试验中均保持冻结，净漂移为零。冻结只能说明估计值在该窗口内保持不变，窗口开始时已有的偏差仍然保留。
+
+刚度在 25\,s 突变后，转角仍维持 \(0.025\,\mathrm{rad}\)。直至 31\,s 恢复双正弦转向，工况 C 的 128 次试验才重新开启门控。因此，以突变时刻为起点计算的跟踪时间包含 6\,s 的等待期。该等待时间取决于转向波形、突变时刻和门限。
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=.84\linewidth]{trajectory.png}
+ \caption{工况 C 的转向、窗口信息量及两轴刚度轨迹。灰色竖带表示转角保持，竖虚线为刚度突变。曲线为 128 次试验中位数，绿色带为 G-DF 的第 10 至 90 百分位，水平浅色带为设定值的 \(\pm5\%\) 区域}
+ \label{fig:trajectory}
+\end{figure}
+
+\subsubsection{跟踪误差与持续达标}
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=.94\linewidth]{monte_carlo.png}
+ \caption{各工况的参数 RMSE 与持续达标率。圆点表示均值，竖线表示第 10 至 90 百分位}
+ \label{fig:comparison}
+\end{figure}
+
+\begin{table}[!htb]
+ \centering
+ \caption{各工况的刚度辨识统计}
+ \label{tab:results}
+ \small
+ \setlength{\tabcolsep}{8pt}
+ \begin{tabular}{@{}clrrrr@{}}
+ \toprule
+ 工况 & 方法 & 稳态标准差 & 恢复期 RMSE & 达标次数 & 跟踪时间中位数 / s\\
+ \midrule
+ A & RLS    & 0.11 & 13.80 & 0/128 & \textemdash\\
+   & FF-RLS & 0.83 & 0.98 & 128/128 & 2.58\\
+   & G-FF   & 0.83 & 0.98 & 128/128 & 2.58\\
+   & G-DF   & 0.36 & 1.38 & 128/128 & 8.16\\
+ \addlinespace
+ B & RLS    & 0.11 & 15.41 & 0/128 & \textemdash\\
+   & FF-RLS & 0.83 & 0.93 & 128/128 & 6.00\\
+   & G-FF   & 0.83 & 5.47 & 128/128 & 9.92\\
+   & G-DF   & 0.36 & 6.04 & 128/128 & 9.41\\
+ \addlinespace
+ C & RLS    & 0.49 & 12.35 & 0/128 & \textemdash\\
+   & FF-RLS & 3.68 & 4.50 & 2/128 & 11.49\\
+   & G-FF   & 3.68 & 5.95 & 3/128 & 11.22\\
+   & G-DF   & 1.58 & 5.91 & 80/128 & 12.74\\
+ \addlinespace
+ D & RLS    & 0.48 & 10.15 & 0/128 & \textemdash\\
+   & FF-RLS & 3.79 & 4.68 & 0/128 & \textemdash\\
+   & G-FF   & 3.79 & 5.96 & 1/128 & 8.78\\
+   & G-DF   & 1.59 & 5.67 & 18/128 & 11.30\\
+ \bottomrule
+ \end{tabular}
+ \par\smallskip
+ \begin{minipage}{.93\linewidth}\small
+ 标准差及 RMSE 单位为 \(\mathrm{kN/rad}\)。表中横线表示无达标试验。跟踪时间中位数基于各方法的达标试验，样本数见前一列。
+ \end{minipage}
+\end{table}
+
+在持续转向且回归量无测量误差的工况 A 中，门控在窗口填满后一直开启，G-FF 与 FF-RLS 的结果相同。G-DF 将稳态标准差由 0.83 降至 \(0.36\,\mathrm{kN/rad}\)。由于门控始终开启，G-DF 全程采用常态因子，其跟踪时间中位数由 2.58 增至 8.16\,s。
+
+工况 B 中，刚度突变发生在转角保持期间。回归量无测量误差时，FF-RLS 仍可利用保持阶段的观测更新参数。G-FF 和 G-DF 的冻结策略增加了暂态跟踪延迟，恢复期 RMSE 分别升至 5.47 与 \(6.04\,\mathrm{kN/rad}\)。
+
+工况 C 中，G-DF 的持续达标率为 \(62.50\%\)，FF-RLS 为 \(1.56\%\)，相差 60.94 个百分点（95\% 置信区间为 52.34 至 69.53 个百分点）。然而，G-DF 在全部 128 对试验中的恢复期参数 RMSE 均高于 FF-RLS，平均高出 \(1.41\,\mathrm{kN/rad}\)（95\% 置信区间为 1.29 至 \(1.53\,\mathrm{kN/rad}\)）。这一差异源于评价目标不同。式~\eqref{eq:post} 累计整个恢复窗口内的平方误差，持续达标判据则要求两轴同时进入误差带并保持 2\,s。前者对恢复初期的大误差敏感，后者对进入误差带后的波动更敏感。
+
+表~\ref{tab:results} 还表明，G-FF 虽然消除了保持阶段的净漂移，却仅有 3 次持续达标。由此可见，单独冻结更新不足以解释 G-DF 的达标率增幅。FF-RLS 与 G-DF 分别有 2 次和 80 次达标，跟踪时间中位数来自不同子集，不能据两者之差推断同一试验中哪种方法恢复更快。
+
+工况 D 中，前、后轴侧偏角绝对值的峰值分别约为 0.0480 和 \(0.0210\,\mathrm{rad}\)。随着轮胎力趋于饱和，线性回归所拟合的等效斜率偏离零侧偏角处的切线斜率。G-DF 的达标次数从工况 C 的 80 次降至 18 次，仍比工况 D 的 FF-RLS 高 14.06 个百分点（95\% 置信区间为 8.59 至 20.31 个百分点）。图~\ref{fig:comparison} 所示的工况差异说明，门控无法消除轮胎模型失配造成的估计偏差。
+
+\subsubsection{回归量误差与快速遗忘的独立作用}
+
+工况 B 与 C 同时改变了回归量和加速度噪声。为检验回归量误差的单独作用，保留工况 C 的 \(0.10\,\mathrm{m/s^2}\) 加速度噪声，移除转角、横向速度和横摆角速度误差，并沿用同一批加速度噪声序列。FF-RLS 在转角保持阶段的平均漂移由 81.31 降至 \(0.73\,\mathrm{kN/rad}\)，双轴持续达标由 \(2/128\) 升至 \(128/128\)。结果与式 \eqref{eq:bias} 给出的回归量误差机制一致。
+
+为分离快速遗忘的作用，保持门控及常态因子 \(\lambda_{\mathrm s}=0.995\) 不变，取消门控重开后的快速遗忘，得到门控单速率对照（G-SF）。G-SF 和 G-DF 均有 80 次持续达标，但两者共同达标的试验仅有 66 次，另有各 14 次仅一种方法达标。共同达标的试验中，G-DF 有 36 次更早达标，跟踪时间配对差的中位数为 \(-0.92\,\mathrm s\)。在全部 128 次试验中，G-DF 有 127 次恢复期参数 RMSE 更低，均值由 7.87 降至 \(5.91\,\mathrm{kN/rad}\)。因此，本组数据对快速遗忘降低恢复期误差的支持最为直接。
+
+\subsubsection{门限与突变时刻敏感性}
+
+\begin{table}[!htbp]
+ \centering
+ \caption{工况 C 中 G-DF 的最小特征值门限敏感性}
+ \label{tab:threshold}
+ \small
+ \begin{tabular}{@{}crrr@{}}
+ \toprule
+ \(\gamma_0/\mathrm{rad^2}\) & 恢复期 RMSE / \(\mathrm{kN/rad}\) & 达标次数 & 跟踪时间中位数 / s\\
+ \midrule
+ \(5\times10^{-7}\) & 3.97 & 71/128 & 13.22\\
+ \(1\times10^{-6}\) & 5.91 & 80/128 & 12.74\\
+ \(2\times10^{-6}\) & 5.87 & 79/128 & 13.12\\
+ \(5\times10^{-6}\) & 5.86 & 77/128 & 13.22\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+将门限降低至 \(5\times10^{-7}\,\mathrm{rad^2}\) 后，工况 C 的平均 RMSE 由 5.91 降至 \(3.97\,\mathrm{kN/rad}\)，达标次数由 80 降至 71。表~\ref{tab:threshold} 中不同门限对应的暂态误差与达标次数并不呈一致顺序。门限接近低激励窗口的 \(\gamma_k\) 水平时，部分含噪窗口可能触发更新，改变后续轨迹和重开次数。
+
+将工况 C 的突变时刻依次设为 22、25 和 28\,s，保持转向恢复时刻为 31\,s。G-DF 在三种设置下均有 80 次达标，跟踪时间中位数依次为 15.74、12.74 和 9.74\,s。扣除相应的 9、6 和 3\,s 等待期后，三组从转向恢复到首次持续达标的中位时间均为 6.74\,s。由此可见，在给定波形下，突变时刻主要通过改变等待期影响总延迟。FF-RLS 在三个时刻对应的达标次数为 1、2 和 15 次，其跟踪结果对保持段内可用于递推的样本数更为敏感。
+
+\subsection{独立随机批次与鲁棒性试验}
+
+\subsubsection{独立抽样与配对比较}
+
+为评估随机样本对结论的影响，保持工况 C 的车辆参数、转向波形、刚度突变时刻及算法设置不变，另生成 128 组噪声序列。主批次和独立批次的随机种子分别为 20261205 和 20261217。各组对照共用同一批次内相同编号的标准化噪声序列。此处的独立抽样用于考察测量噪声引起的抽样变异，车辆及轮胎参数仍取固定值。
+
+表~\ref{tab:pairs} 将每对试验按两种方法的达标状态分类。主批次中，仅 G-DF 达标的试验比仅 FF-RLS 达标的试验多 78 次，故配对达标率差为 \((79-1)/128\)。独立批次中，该差值为 \((71-5)/128\)，即 51.56 个百分点（95\% 置信区间为 41.41 至 60.94 个百分点）。两批次的改善方向一致，增幅随噪声样本变化。
+
+\begin{table}[!htbp]
+\centering\small
+\caption{工况 C 下 FF-RLS 与 G-DF 的配对达标结果（次）}
+\label{tab:pairs}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+批次 & 均达标 & 仅 FF-RLS 达标 & 仅 G-DF 达标 & 均未达标 & 合计\\
+\midrule
+主批次 & 1 & 1 & 79 & 47 & 128\\
+独立批次 & 7 & 5 & 71 & 45 & 128\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+独立批次中，FF-RLS 和 G-DF 的恢复期参数 RMSE 分别为 4.28 和 \(5.86\,\mathrm{kN/rad}\)，其中 127 对试验的 G-DF 误差更高。为考察这一取舍对试验条件的依赖，以下分别改变回归量噪声幅度、信息窗口长度、快速遗忘持续时间和噪声时间相关性，每次仅改变一项设置。
+
+\subsubsection{回归量噪声对门控开启率的影响}
+
+定义倍率 \(s\)，令三个回归量原始传感器的误差标准差同时乘以 \(s\)。加速度噪声维持 \(0.10\,\mathrm{m/s^2}\)。这样可用 \(s=0\) 观察纯输出噪声条件，用 \(s=1\) 复核基准含噪工况，并用 \(s=1.5,2\) 检查固定门限的适用边界。开启比例按所有试验和保持阶段的 150 个采样点平均计算，只有带门控的两种算法使用这一指标。
+
+\begin{table}[!htbp]
+\centering
+\caption{不同回归量噪声倍率下的门控与参数辨识}
+\label{tab:scale}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+倍率 \(s\) & 保持期开启率 & \multicolumn{2}{c}{达标次数} &
+ \multicolumn{2}{c}{参数 RMSE / \(\mathrm{kN/rad}\)}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & / \% & FF-RLS & G-DF & FF-RLS & G-DF\\
+\midrule
+0   & 0    & 128/128 & 128/128 & 1.83 & 6.18\\
+0.5 & 0    & 118/128 & 128/128 & 2.32 & 5.94\\
+1   & 0    & 12/128  & 78/128  & 4.28 & 5.86\\
+1.5 & 65.5 & 0/128   & 1/128   & 7.82 & 7.02\\
+2   & 100  & 0/128   & 2/128   & 12.45 & 10.93\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+当 \(s=1.5\) 时，保持期门控开启率由零升至 65.5\%，G-DF 仅有 1 次持续达标。当 \(s=2\) 时，整个评价窗口均允许更新，G-DF 仅有 2 次达标（表~\ref{tab:scale}）。这两个噪声水平下的达标次数均接近零，二者相差 1 次不足以支持性能回升的判断。
+
+式~\eqref{eq:noise-floor} 可解释门控开启率随噪声幅度急剧上升的现象。以突变前的无噪声稳态侧偏角构造 \(\bar{\vr}\bar{\vr}\tr+s^2\bm R_\eta\)，当 \(s\) 依次取 1、1.5 和 2 时，该矩阵的最小特征值分别约为 \(0.480\)、\(1.076\) 和 \(1.904\)，单位为 \(10^{-6}\,\mathrm{rad^2}\)。后两者均超过固定门限。这里计算的是期望矩阵的最小特征值，有限窗口的样本特征值仍会波动，实际开启率须由逐窗判定得到。
+
+\subsubsection{信息窗口与快速遗忘持续时间}
+
+图~\ref{fig:window-duration} 给出两组单因素试验结果。第一组固定门限和快速遗忘时长，窗口长度取 1、2、3、4\,s。第二组固定窗口为 2\,s，持续时间取 0、1、2、3、4\,s，其中 0 对应门控下全程只用常态因子。两组均采用基准白噪声。
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzpicture}[font=\small,text=navy,x=1cm,y=1cm]
+ % Coordinates use the G-DF rows of extended_summary.csv, grouped by duration.
+ \foreach \xshift/\name in {0/信息窗口长度,6.15/快速遗忘持续时间}{
+   \begin{scope}[shift={(\xshift,0)}]
+    \foreach \y/\t in {0/6,0.8/7,1.6/8,2.4/50,3.2/60,4/70}{
+      \draw[slate!22] (0,\y)--(5.36,\y);
+      \ifdim\xshift pt=0pt \node[left,text=slate,font=\footnotesize] at (0,\y) {\t};\fi
+    }
+    \foreach \b in {-.38,2.18}{\draw[slate!70] (0,\b+2.08)--(0,\b)--(5.36,\b);}
+    \node at (2.68,-1.20) {\name\ / s};
+    \ifdim\xshift pt=0pt
+      \foreach \t [count=\i from 0] in {1,2,3,4}
+        \node[below] at (.28+1.6*\i,-.38) {\t};
+    \else
+      \foreach \t in {0,1,2,3,4}
+        \node[below] at (.28+1.2*\t,-.38) {\t};
+    \fi
+   \end{scope}
+ }
+ \node[rotate=90,text=teal] at (-1.13,3.2) {达标率 / \%};
+ \node[rotate=90,align=center] at (-1.20,.74) {RMSE\\[-2pt]\footnotesize (kN/rad)};
+ \foreach \x/\n/\e [count=\id] in {.28/77/5.74746,1.88/78/5.85529,3.48/78/5.93852,5.08/78/6.00456,
+       6.43/88/7.81701,7.63/84/5.93118,8.83/78/5.85529,10.03/65/6.06677,11.23/62/6.18189}{
+   \coordinate (ok-\id) at (\x,{2.4+(\n*100/128-50)*.08});
+   \coordinate (err-\id) at (\x,{.8*(\e-6)});
+ }
+ \foreach \a/\b in {1/2,2/3,3/4,5/6,6/7,7/8,8/9}{
+   \draw[teal,line width=1pt] (ok-\a)--(ok-\b);
+   \draw[navy,line width=1pt,dashed] (err-\a)--(err-\b);
+ }
+ \foreach \x [count=\id] in {.28,1.88,3.48,5.08,6.43,7.63,8.83,10.03,11.23}{
+   \fill[teal] (ok-\id) circle (2.2pt);
+   \fill[navy] (err-\id) ++(-2pt,-2pt) rectangle ++(4pt,4pt);
+ }
+ \end{tikzpicture}
+ \caption{窗口长度与快速遗忘时长对 G-DF 的影响。上行为达标率，下行为参数 RMSE 均值}
+ \label{fig:window-duration}
+\end{figure}
+
+当窗口长度为 1--4\,s 时，门控在整个保持期评价窗口内均处于关闭状态。窗口从 1\,s 增至 4\,s，达标次数从 77 变为 78，但恢复期 RMSE 从 5.75 增至 \(6.00\,\mathrm{kN/rad}\)。本试验转角在 31\,s 的切换会立即引入显著变化，因而在这一组输入下，窗口长度对最终达标的影响有限。对于缓慢恢复或幅值较小的转向，不同窗口的开启时刻可能明显分离。这里的结果只支持给定波形附近的敏感性判断。
+
+快速遗忘持续时间对两项指标的影响有所不同（表~\ref{tab:duration}）。从全程采用常态因子改为重开后快速遗忘 1\,s，参数 RMSE 由 7.82 降至 \(5.93\,\mathrm{kN/rad}\)，达标次数由 88 次降至 84 次。持续时间延长至 2\,s 时，RMSE 降至所测设置中的最低值 \(5.86\,\mathrm{kN/rad}\)，达标次数进一步降至 78 次。延长至 4\,s 后，RMSE 回升至 \(6.18\,\mathrm{kN/rad}\)，仅 62 次达标。在所测设置中，2\,s 时恢复期误差最小，全程采用常态因子时达标次数最多。
+
+\begin{table}[!htbp]
+\centering
+\caption{快速遗忘持续时间改变后的恢复表现}
+\label{tab:duration}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+快速遗忘时间 / s & 达标次数 & 达标试验中位时间 / s & 参数 RMSE / \(\mathrm{kN/rad}\)\\
+\midrule
+0 & 88/128 & 15.01 & 7.82\\
+1 & 84/128 & 11.78 & 5.93\\
+2 & 78/128 & 11.84 & 5.86\\
+3 & 65/128 & 13.82 & 6.07\\
+4 & 62/128 & 14.09 & 6.18\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{时间相关噪声下的恢复}
+
+为模拟有记忆的测量误差，对各通道分别使用一阶过程
+\[
+ n_k=\rho n_{k-1}+\sqrt{1-\rho^2}\,w_k,\qquad
+ \rho=\exp(-0.02/0.20)\approx0.905,
+\]
+其中 \(w_k\) 与初始值服从同一零均值高斯分布，各通道相互独立。该构造保持各通道边际方差，时间尺度为 0.20\,s。转角、横向速度、横摆角速度和加速度通道均应用相同的时间模型。白噪声和相关噪声使用相同的随机创新序列生成，以便比较相同试验索引。
+
+\begin{table}[!htbp]
+\centering
+\caption{边际方差相同且时间相关性不同的试验结果}
+\label{tab:colored}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+噪声 & 方法 & 估计标准差 & 参数 RMSE & 达标次数 & 达标时间中位数 / s\\
+\midrule
+白噪声 & FF-RLS & 3.80 & 4.28 & 12/128 & 8.59\\
+       & G-FF   & 3.80 & 5.83 & 8/128  & 14.01\\
+       & G-DF   & 1.61 & 5.86 & 78/128 & 11.84\\
+\addlinespace
+一阶相关 & FF-RLS & 11.68 & 10.50 & 0/128 & \textemdash\\
+         & G-FF   & 11.68 & 11.40 & 0/128 & \textemdash\\
+         & G-DF   & 5.11  & 9.76  & 18/128 & 16.84\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\small 估计标准差和参数 RMSE 单位均为 \(\mathrm{kN/rad}\)。}
+\end{table}
+
+在各通道边际方差相同的条件下，时间相关噪声使 G-DF 的稳态标准差由 1.61 增至 \(5.11\,\mathrm{kN/rad}\)，持续达标次数由 78 次降至 18 次（表~\ref{tab:colored}）。此时保持期门控开启率仅为 0.41\%。结合表~\ref{tab:scale} 可见，高幅值白噪声与时间相关噪声均可降低达标率，后者在门控仍能识别低激励窗口时也会显著影响跟踪。相邻测量误差持续同向偏离时，增加采样点数所能提供的独立信息有限。
+
+一阶过程只描述单通道时间相关性。实际车辆观测器还可能引入跨通道相关和非零偏置。因而，仅凭传感器标称标准差难以确定门限的适用范围，还需根据实测残差估计自相关时间及通道间协方差。
+
+\subsection{独立转向下的条件与开环预测}
+
+\subsubsection{验证信号与指标定义}
+
+参数曲线评价使用辨识运行期间的设定刚度，而实际应用通常关心模型对新转向输入的精度。为分离参数误差与状态估计误差，取 47\,s 时的两轴刚度估计值并保持不变，将其用于另一段 12\,s 转向波形
+\[
+ \delta_{\rm v}(t)=0.023\sin(2\pi\cdot0.36t)
+                +0.011\sin(2\pi\cdot0.67t+0.45).
+\]
+参考轨迹采用突变后的设定刚度，初始状态为零。用验证段无噪声的横向速度和横摆角速度构造 \(\vr_{\rm v}\)。固定参数的条件预测与参考输出分别为
+\[
+ \hat a_y(t)=\frac{1000}{m}\vr_{\rm v}(t)\tr\hat{\tht}(47),
+ \qquad
+ a_y(t)=\frac{1000}{m}\vr_{\rm v}(t)\tr\tht_{\mathrm{after}}.
+\]
+条件预测采用参考状态计算侧偏角，因而只检验参数误差对横向加速度的直接影响。开环预测则以同一组估计刚度重新积分车辆状态，同时考察参数误差经动力学传播后的影响。两种验证均使用 601 个采样点，验证段的输入和输出均不参与辨识。
+
+令 \(\Delta\tht=\hat{\tht}(47)-\tht_{\mathrm{after}}\)，条件预测均方误差可表示为
+\[
+ \mathrm{RMSE}_{a_y}^2
+ = \left(\frac{1000}{m}\right)^2
+    \Delta\tht\tr \bm G_{\rm v}\Delta\tht,\qquad
+ \bm G_{\rm v}=\frac{1}{N_{\rm v}}\sum_t\vr_{\rm v}(t)\vr_{\rm v}(t)\tr .
+\]
+由此可见，验证波形决定了各参数误差方向对加速度 RMSE 的贡献。沿小特征值方向的刚度误差可能只引起较小的输出偏差。为此，另计算 47\,s 时两轴相对误差的均方根，即先对各轴误差按对应的真实刚度归一化，再对两项归一化误差取均方根。该指标与前述持续达标判据分别反映单一时刻和连续时段内的估计精度。
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.93\linewidth]{noise_transfer.png}
+ \caption{不同噪声倍率下的双轴持续达标率与条件预测误差（独立批次）}
+ \label{fig:transfer}
+\end{figure}
+
+\subsubsection{条件预测结果及其适用范围}
+
+独立批次的基准白噪声条件下，FF-RLS 与 G-DF 的条件预测 RMSE 中位数分别为 0.0261 和 \(0.0188\,\mathrm{m/s^2}\)。按试验逐对相减后，平均差为 \(-0.0080\,\mathrm{m/s^2}\)，95\% 置信区间为 \([-0.0089,-0.0071]\,\mathrm{m/s^2}\)。两种方法在 47\,s 时的两轴相对误差均方根中位数分别为 7.62\% 和 5.63\%。这一时刻位于式~\eqref{eq:post} 的评价窗口之后，因而较大的恢复期误差与较小的后期预测误差可以同时出现。
+
+当 \(s=1.5\) 时，G-DF 的条件预测 RMSE 中位数为 \(0.0391\,\mathrm{m/s^2}\)，低于 FF-RLS 的 \(0.0525\,\mathrm{m/s^2}\)，但其两轴相对误差均方根中位数已达 11.68\%，仅 1 次持续达标。在时间相关噪声下，G-DF 和 FF-RLS 的条件预测 RMSE 中位数分别为 0.0360 和 \(0.0521\,\mathrm{m/s^2}\)。图~\ref{fig:transfer} 表明，对于以轮胎状态诊断为目标的应用，较低的输出误差仍需由分轴参数检验加以验证。
+
+\subsubsection{开环预测与模型稳定性}
+
+为检验条件预测对状态已知假设的依赖，将同一个 47\,s 刚度读出值代入式 \eqref{eq:state-space}，从零状态用相同的离散积分方法计算完整验证段。开环模型只能获取验证转角，在每个采样点用自己的横向速度和横摆角速度计算侧偏角。参考轨迹仍由已知的突变后刚度生成。横向加速度和横摆角速度分别与参考值计算 RMSE。与条件预测相比，开环测试包含刚度偏差通过动力学改变状态、状态偏差再影响侧向力的过程。
+
+对每次试验，还检查估计刚度对应的连续状态矩阵是否满足
+\[
+ \operatorname{tr}(A)<0,\qquad \det(A)>0 .
+\]
+对于实二阶系统，这两个严格不等式等价于特征值实部均为负。它们是当前定车速线性模型的稳定性条件。计算 RMSE 时仅对满足条件的试验取中位数，同时报告稳定样本数。这样可以把潜在的模型失稳和稳定模型内部的预测误差分别记录。全部预测均使用同一积分步长，判据仅检查连续模型，离散实现的稳定性仍受积分步长影响。
+
+\begin{table}[!htbp]
+\centering
+\caption{独立转向波形下的开环输出误差与稳定样本数}
+\label{tab:open-loop}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+辨识测量条件 & 方法 & 加速度 RMSE & 横摆角速度 RMSE & 稳定次数 \\
+ & & / \(\mathrm{m/s^2}\) & / \(\mathrm{rad/s}\) & \\
+\midrule
+基准白噪声 & FF-RLS & 0.0756 & 0.00573 & 128/128\\
+ & G-DF & 0.0542 & 0.00406 & 128/128\\
+噪声倍率 1.5 & FF-RLS & 0.1709 & 0.01279 & 128/128\\
+ & G-DF & 0.1259 & 0.00960 & 128/128\\
+噪声倍率 2 & FF-RLS & 0.3546 & 0.02613 & 128/128\\
+ & G-DF & 0.2448 & 0.01828 & 128/128\\
+时间相关噪声 & FF-RLS & 0.1493 & 0.01160 & 127/128\\
+ & G-DF & 0.0989 & 0.00772 & 128/128\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:open-loop} 中，基准白噪声下两种方法的 128 个模型均满足稳定性条件。与 FF-RLS 相比，G-DF 在 105 对试验中降低了开环横向加速度 RMSE，在 103 对试验中降低了横摆角速度 RMSE。两种方法的开环横向加速度 RMSE 中位数分别为 0.0756 和 \(0.0542\,\mathrm{m/s^2}\)，均约为各自条件预测中位数的 2.9 倍。该倍数反映组内中位数的差异，不能直接解释为逐次试验的误差放大倍数。
+
+当 \(s=2\) 时，两种方法的全部模型仍满足连续系统稳定性条件，但开环横向加速度 RMSE 中位数已分别升至 0.3546 和 \(0.2448\,\mathrm{m/s^2}\)。时间相关噪声下，FF-RLS 有一个模型未通过稳定性检验，故该行误差中位数基于 127 次试验。稳定性检验可识别发散风险，模型精度还须由独立输入下的响应误差评估。
+
+\subsubsection{激励方向与预测指标的解释}
+
+对验证段数据直接求 \(\bm G_{\rm v}\) 的特征值，得到 \(1.30\times10^{-5}\) 与 \(2.38\times10^{-4}\,\mathrm{rad^2}\)，对应条件数约 18.26。将 \(5\,\mathrm{kN/rad}\) 的刚度误差分别置于弱、强特征方向，条件加速度 RMSE 理论值分别为 0.0120 和 \(0.0514\,\mathrm{m/s^2}\)。相同的刚度误差范数在不同方向上产生约 4.27 倍的输出误差差异。这组计算使用同一验证波形和已知状态，无需引入估计器，因此可直接说明输出指标为什么难以代替双轴参数指标。
+
+若验证输入长时间保持恒定，稳态样本会在同一方向上重复提供约束，其他方向上的刚度偏差可能难以从加速度残差中识别。验证前检查 \(\bm G_{\rm v}\) 的特征值及特征方向，有助于判断某组转向输入能够检验哪些参数组合。本文仅考察固定车速下的第二组双正弦转向，其他车速、载荷及路面条件下的预测能力仍需验证。
+
+\subsection{讨论}
+
+\subsubsection{冻结更新的适用条件}
+
+冻结更新的收益取决于被舍弃的观测包含多少有效信息。仅有输出噪声时，固定转角下的侧向合力仍能约束一个刚度组合，暂停更新会损失这部分信息。加入回归量误差后，工况 C 中 FF-RLS 的平均净漂移由 0.73 增至 \(81.31\,\mathrm{kN/rad}\)，而 G-FF 的净漂移为零。门控保护了已有估计，却也延迟了对真实突变的响应。若能可靠区分强、弱激励方向，可进一步比较按方向遗忘与整组冻结在相同噪声条件下的早期误差\cite{goel}。
+
+两档遗忘因子分别影响稳态波动和恢复过程。工况 A 中未触发快速遗忘，G-DF 的较低波动伴随更长的跟踪时间。工况 C 中，G-DF 相对 G-SF 的恢复期 RMSE 降低，达标总数却相同。独立批次中，延长快速遗忘时段甚至使达标次数减少。因而，若参数用于转向恢复后的短时预测，应优先检验指定时段内的误差。若用于判断两轴轮胎特性是否变化，还需考察连续达标率及两轴误差的方向。
+
+\subsubsection{实车测量与外推限制}
+
+全部统计量来自同一组车辆参数和指定噪声分布。各方法共享随机噪声可降低配对差值的方差，区间估计的适用范围仍由仿真条件决定。尤其是横向速度由仿真状态叠加白噪声构造，实际观测器的误差可能与横向加速度和横摆信号相关。道路横坡、惯性传感器偏置、车速变化以及不同通道的时间偏移都可能抬高低激励的信息量或引入额外偏差。式 \eqref{eq:bias} 对独立噪声的推导主要用于说明机制，相关误差条件需要另行建模。
+
+对真实车辆的外推还取决于线性侧偏刚度是否能代表观测区间。工况 D 的饱和函数给出了模型失配的例子，急转向、横纵向联合滑移和载荷转移会带来其他误差来源。未来可用独立测得的侧向运动作为参照，在至少两种载荷或路面条件下构造转向保持与恢复试验，并用独立试验段评价预测误差。实际侧偏刚度难以直接连续测量时，应说明参考刚度的获得方法，并同时报告横向加速度与横摆响应的外部验证结果。
+
+\subsubsection{信息门限的标定与运行诊断}
+
+突变前的稳态解提供了一个可计算的门限标定参照。当 \(\delta=0.025\,\mathrm{rad}\) 时，令式~\eqref{eq:dynamics} 中 \(\dot v_y=\dot r=0\)，解得 \(\alpha_f=0.01672\,\mathrm{rad}\)、\(\alpha_r=0.01115\,\mathrm{rad}\)，对应横向加速度 \(1.561\,\mathrm{m/s^2}\)。将未舍入的稳态解与传感器误差协方差代入式~\eqref{eq:bias}，得到无约束总体最小二乘解约为 \((198,-89)\,\mathrm{kN/rad}\)。其中后轴估计为负，说明在重复的稳态观测下，含噪回归可能给出物理上不可接受的解。实际递推仍保留转角固定前的部分历史信息，有限时长的估计轨迹因而与该总体解有别。
+
+这一计算给出了固定门限标定的参照量。标定时，可从已知低激励段统计 \(\gamma_k\) 的经验分布，再从动态转向段统计同一指标的经验分布。随后分别考察低激励误开启率、动态段误冻结率和开启延时。如果两段分布重叠明显，则只能在这三项代价之间选择工作点。若有可信的低激励协方差估计，还可考察从原始窗口矩阵减去噪声矩阵的做法。修正后的有限样本矩阵可能出现负特征值，所以其门控逻辑需分开处理统计估计误差与数值误差。本文固定门限试验给出这一替代方案需要解决的边界条件。
+
+运行时应同步记录两轴估计值、\(\gamma_k\)、门控状态及末次有效更新时间。若冻结期间估计曲线保持水平，只能据此判断估计器未更新。要确认真实刚度是否变化，还需结合恢复转向后的响应或独立轮胎力测量。
+
+\subsubsection{外部验证的可检验假设}
+
+实车验证可围绕两个可检验的假设展开。其一，在保持转角和车速相近的条件下，侧偏角重构误差增大会提高低激励窗口的误开启率。可用高精度组合导航作为运动状态参照，将不同观测器输出代入同一滑窗判据进行比较。其二，转向恢复越缓慢，冻结造成的等待时间可能越长。可在相近载荷下改变转角恢复斜率，分别测量门控开启延时和开启后的响应误差。
+
+标定与验证应按完整行驶片段划分，保留原始时间戳以检查通道同步。先用同一车辆的其他行驶片段检验输入波形变化的影响，再用不同载荷或不同车辆检验参数迁移能力。若缺少独立的分轴刚度参照，实车结论应限于门控行为和输出预测精度。
+
+\section{结论和展望}
+
+本文从横向力平衡出发，分析了间歇转向条件下前、后轴侧偏刚度的可辨识性。恒定转角下，稳态横向加速度只能约束一个刚度组合。传感器误差可使实测信息矩阵满秩，却无法补充缺失的物理约束。滑窗门控利用这一统计特征暂停低激励阶段的更新，其有效性取决于测量误差对最小特征值的贡献。
+
+在回归量含噪的线性工况中，门控双速率方法使双轴持续达标次数由固定遗忘因子方法的 2 次增至 80 次，但恢复期参数 RMSE 由 4.50 增至 \(5.91\,\mathrm{kN/rad}\)。单独门控可消除指定保持窗口内的净漂移，仅有 3 次持续达标。加入快速遗忘后，相对门控单速率对照，恢复期参数 RMSE 降低，持续达标总数未变。抑制漂移、减小恢复期误差和维持双轴跟踪精度因而需要分别评价。
+
+与固定遗忘因子方法相比，门控双速率方法在独立批次中的达标率和恢复期误差均更高。在另一组转向输入下，该方法使 128 对试验中的 105 对开环横向加速度误差降低，103 对横摆角速度误差降低。该结果限于所设车速、模型和转向波形。轮胎力饱和、回归量噪声增大以及误差时间相关均会削弱持续跟踪能力。后续研究可引入按方向遗忘与噪声自适应门限，并以独立轮胎力和车辆运动测量检验其在变车速、变载荷工况下的适用性。
+
+\par\noindent\textbf{数据与代码可用性}\quad MATLAB 复现程序与配对噪声数据随稿提供。全部数据由数值仿真生成。
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\input{期刊稿/references.tex}
+
+\clearpage
+\appendix
+\ctexset{
+  section/aftername=\enspace,
+  subsection/number=\Alph{section}.\arabic{subsection}
+}
+\section{MATLAB 仿真代码}
+
+在 MATLAB 中进入复现包的解压目录，运行 \verb|run_vehicle_identification|。程序读取 \texttt{vehicle\_noise.mat} 中的两批配对噪声，在 \texttt{matlab\_results} 目录生成图形、逐次试验结果和汇总表。其中，表~\ref{tab:pairs} 的配对统计见 \texttt{paired\_counts.csv}，置信区间见 \texttt{paired\_intervals.csv}。下列代码包括主程序的工况设置、完整车辆模型及递推函数。
+
+\subsection{试验参数与基准工况}
+\lstinputlisting[lastline=45]{run_vehicle_identification.m}
+
+\clearpage
+\subsection{车辆模型与侧向力}
+\lstinputlisting{vehicle_model.m}
+
+\clearpage
+\subsection{滑窗判据与刚度更新}
+\lstinputlisting{vehicle_rls.m}
+\end{document}

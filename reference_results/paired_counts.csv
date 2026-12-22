@@ -1,0 +1,4 @@
+Batch,Reference,Both,ReferenceOnly,GDFOnly,Neither,MedianPairedDelayChange,GDFFaster,GDFLowerRMSE,GDFHigherRMSE,BothStable,GDFLowerOpenAy,GDFLowerOpenYaw
+main,FF-RLS,1,1,79,47,-5.82,1,0,128,NaN,NaN,NaN
+main,G-SF,66,14,14,34,-0.920000000000002,36,127,1,NaN,NaN,NaN
+independent,FF-RLS,7,5,71,45,0,3,1,127,128,105,103
