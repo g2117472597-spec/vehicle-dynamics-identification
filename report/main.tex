@@ -39,7 +39,7 @@
 \setlength{\parskip}{.20em}
 \setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
-\graphicspath{{期刊稿/images/}}
+\graphicspath{{figures/}}
 \setlength{\emergencystretch}{1em}
 \newcommand{\vr}{\bm{\varphi}}
 \newcommand{\tht}{\bm{\theta}}
@@ -803,7 +803,7 @@ Q\tr\mathbb E[\tilde{\bm G}_k]Q =
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{参考文献}
-\input{期刊稿/references.tex}
+\input{references.tex}
 
 \clearpage
 \appendix
@@ -816,13 +816,13 @@ Q\tr\mathbb E[\tilde{\bm G}_k]Q =
 在 MATLAB 中进入复现包的解压目录，运行 \verb|run_vehicle_identification|。程序读取 \texttt{vehicle\_noise.mat} 中的两批配对噪声，在 \texttt{matlab\_results} 目录生成图形、逐次试验结果和汇总表。其中，表~\ref{tab:pairs} 的配对统计见 \texttt{paired\_counts.csv}，置信区间见 \texttt{paired\_intervals.csv}。下列代码包括主程序的工况设置、完整车辆模型及递推函数。
 
 \subsection{试验参数与基准工况}
-\lstinputlisting[lastline=45]{run_vehicle_identification.m}
+\lstinputlisting[lastline=45]{../matlab/run_vehicle_identification.m}
 
 \clearpage
 \subsection{车辆模型与侧向力}
-\lstinputlisting{vehicle_model.m}
+\lstinputlisting{../matlab/vehicle_model.m}
 
 \clearpage
 \subsection{滑窗判据与刚度更新}
-\lstinputlisting{vehicle_rls.m}
+\lstinputlisting{../matlab/vehicle_rls.m}
 \end{document}

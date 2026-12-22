@@ -17,3 +17,6 @@ __pycache__/
 build/
 matlab_results/
 main.pdf
+/analysis/images/
+/analysis/*_metrics.csv
+/提交文件/*.zip
